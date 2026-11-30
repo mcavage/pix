@@ -1,59 +1,11 @@
-# Pix Skills
+# Pix (Archived)
 
-A public library of reusable agent skills (`skills/*/SKILL.md`) for
-[Docker Sandboxes](https://github.com/docker/sandboxes),
-[marsh](https://github.com/mcavage/marsh), Narwhal, Claude Code, Codex, and Pi.
+This repository is archived.
 
-> The legacy standalone `pix` launcher and the `marsh-pix` Kit image are
-> retired. Install these skills directly into any agent instead.
+- **Public skills** moved to [mcavage/skills](https://github.com/mcavage/skills):
+  ```sh
+  sbx skills add mcavage/skills
+  ```
+- **Agent runtime & orchestration** moved to [mcavage/marsh](https://github.com/mcavage/marsh) (`claude`, `codex`, `pi`, `hermes`) and Narwhal.
 
-## Install
-
-```sh
-sbx skills add mcavage/pix
-```
-
-Update anytime:
-
-```sh
-sbx skills update
-```
-
-To install only specific skills:
-
-```sh
-sbx skills add mcavage/pix --skill debug --skill code-review
-```
-
-## Local authoring & live updates
-
-If you want agents (Claude, Codex, Pi, Hermes, OpenCode) to read and improve
-these skills directly from your local Git checkout:
-
-```sh
-git clone https://github.com/mcavage/pix ~/dev/pix
-~/dev/pix/scripts/link-skills.sh
-```
-
-`scripts/link-skills.sh` symlinks every skill under `skills/` into
-`~/.agents/skills/` (pruning any stale links into this checkout). When `marsh`
-runs with `skills-mirror` on (the default), edits mirror into the Docker
-Sandboxes skills store within ~2 seconds with diff history and rollback.
-
-To let marsh agents edit the repo directly during a session, add the checkout
-to `~/.marsh/sbxenv.d/skills-dev.yaml`:
-
-```yaml
-schemaVersion: "1"
-additionalWorkspaces:
-  - path: /Users/you/dev/pix
-```
-
-Then commit and push or open a pull request whenever you want to share your
-improvements.
-
-## Validate
-
-```sh
-python3 scripts/check-skills.py
-```
+The historical standalone `pix` launcher and earlier releases remain preserved in git history.
