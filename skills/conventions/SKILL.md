@@ -2,6 +2,12 @@
 name: conventions
 description: Scratch layout, persisted workflow state, and output conventions. During deliver, use its embedded rules; load this only for an uncovered requirement or an explicit request.
 ---
+
+> **Runtime:** this Kit uses marsh, not the legacy Pix launcher or subagent
+> API. Load `marsh-orchestration` for executable delegation/composition forms.
+> Historical task/chain/repair-packet outputs describe work orders only; do not
+> invoke old Pix lifecycle commands or assume memory/business MCP is installed.
+
 # conventions
 
 A few rules that apply across skills.
@@ -20,15 +26,15 @@ source directory. Scratch goes in `.pi-agent/scratch/` or `/tmp/`.
 
 ## Persistence
 For ordinary work you do not manage state by hand. pi persists the session
-(`--session-dir`, resume with `-c`/`-r`), and the memory service recalls relevant
-facts automatically. Do not build a parallel state file for normal tasks.
+(`--session-dir`, resume with `-c`/`-r`). There is no memory service or automatic
+recall; use the context you are given. Do not build a parallel state file for normal tasks.
 
-The exception is a long, MULTI-STAGE workflow (the wf-* skills): a run that spans
+The exception is a long, MULTI-STAGE workflow (e.g. `deliver`, `gtm-launch`): a run that spans
 many stages and could be interrupted or compacted mid-pipeline. Those write a
 `.pi-agent/<kind>/<slug>/status.json` (stages done, in progress, verdicts, pending)
 and each stage writes its artifact to disk before advancing. On resume, read
 status.json and the completed artifacts to reconstruct where the pipeline was. Read
-the file; do not trust context memory for what a subagent produced.
+the file; do not trust context memory for what a child job produced.
 
 ## Estimation
 Estimate from observed comparable runs and the dependency path. Separate model,
@@ -65,8 +71,7 @@ recurring. Prefer generating docs from the source of truth over asserting they
 match; assert only when generation is impractical.
 
 ## Secrets
-Secret injection exports keys as environment variables for the whole process tree,
-so a subagent with bash can read any key via `env`. The tool-permission model does
-not cover raw bash. That is fine for a single-user local setup where all agents
-share one trust domain. For multi-user or cloud, scope secrets per process and
-rotate often.
+Model provider keys are inserted by SBX at the provider's API host; they are not
+in the sandbox environment. Any other credential you export is readable by every
+child job with a shell via `env`, and role prompts do not restrict raw bash. Do
+not put secrets in prompts, files or argv; scope them per process and rotate often.

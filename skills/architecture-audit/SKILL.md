@@ -2,6 +2,12 @@
 name: architecture-audit
 description: Full-spectrum architecture audit with system mapping, domain/API review, semantic-diff checks, crew findings, and a ship recommendation. Use before GA, open source, or a major refactor.
 ---
+
+> **Runtime:** this Kit uses marsh, not the legacy Pix launcher or subagent
+> API. Load `marsh-orchestration` for executable delegation/composition forms.
+> Historical task/chain/repair-packet outputs describe work orders only; do not
+> invoke old Pix lifecycle commands or assume memory/business MCP is installed.
+
 # architecture-audit
 
 Use this for a repository, service, or unusually large PR where ordinary diff
@@ -63,7 +69,7 @@ partially enforced, unenforced, or contradicted, with evidence.
 
 ## Phase 2: full-crew passes
 
-Launch independent tasks in parallel. Give every subagent the target, base,
+Launch independent tasks in parallel. Give every role job the target, base,
 context, exclusions, required output, and this evidence rule. Tell each not to
 create files. Use the roles that apply; for a major public release the default
 set is:
@@ -80,7 +86,8 @@ set is:
 - `fanout`: quantitative measurements and shrink-only ratchets for size,
   exports, globals, dependency edges, and process exits.
 
-Parallelize independent passes in one `subagent` call; do not serialize roles
+Parallelize independent passes in one `marsh fanout ... | marsh collect` (see
+`marsh-orchestration`); do not serialize roles
 that inspect the same tree read-only. Run the cross-vendor `review` pass only
 after the parent has formed a preliminary consensus, so it has claims to refute.
 
@@ -124,7 +131,7 @@ code to verify every High or Critical finding; do not load whole large files
 when a targeted read proves the claim. Run focused reproductions for those
 claims, plus the repository's canonical build/test gate. Compare old and new
 binaries or artifacts when a public contract may have changed. Then give the
-preliminary findings to a cross-vendor `review` subagent and ask it to refute
+preliminary findings to a cross-vendor `review` role job and ask it to refute
 them and find omissions. Reconcile the crew:
 
 - Drop refuted or duplicate findings.

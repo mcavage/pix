@@ -2,11 +2,13 @@
 name: peer-review
 description: Cross-model peer review for NON-code deliverables (docs, plans, decisions, proposals). Use for "review this doc" or "peer review". Distinct from code-review, which reviews diffs.
 ---
+
 # peer-review
 
-Send the deliverable to a `review` subagent (the `subagent` tool with `agent=review`) running
-a different model vendor than the producer. Different vendor means different blind spots,
-not a rubber stamp.
+Send the deliverable to a peer-review child task running a different model
+vendor than the producer (using `task` with a different vendor's agent/model);
+prove the vendor from response metadata, not the requested model. Different
+vendor means different blind spots, not a rubber stamp.
 
 ## When to use
 
@@ -17,7 +19,7 @@ will review directly.
 
 ## Steps
 
-1. **Brief the reviewer.** Spawn a `review` subagent with: the full document, the intended
+1. **Brief the reviewer.** Start the `review` child job with: the full document, the intended
    audience, and the verdict criteria below. Instruct it to score each dimension and list
    findings, not just impressions.
 2. **Reviewer scores 5 dimensions** (each 1-5, except Slop which is 0-10):
