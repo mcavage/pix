@@ -38,14 +38,16 @@ independent scope while retaining the complete review and every finding disposit
 
 Scan exact outgoing packet and original referenced bytes with the existing local
 secret boundary. The helper is not a secret scanner. Run `node <skill-dir>/scripts/repair-packet.mjs
-dispatch <packet>` to obtain arguments for the existing `subagent` tool. Dispatch
-that two-step chain: `engineer` repairs and verifies, then `review` independently
-checks the delta in another fresh context. These role names use existing environment
-bindings; no model is selected by this helper. If a different implementation role is
+dispatch <packet>` to obtain the two work orders in its `chain` array. Run them as
+plain sequential marsh child jobs (see `marsh-orchestration`): `engineer` repairs and
+verifies, then `review` independently checks the delta in another fresh context. Give
+each child its role prompt and `task`, in its `cwd`, with an explicit `--model`; no
+model is selected by this helper. If a different implementation role is
 explicitly configured, substitute that role before dispatch and record its identity.
 Ensure the review binding differs from every known author before starting.
 
-The chain needs no parent model turn between repair and follow-up review. Each
+Between the two steps, check the repair artifacts; never start the review in a
+sibling fork of the original snapshot. Each
 child gets artifact paths rather than the parent's transcript or the other child's
 full output. The repair worker records new checks at `<packet>.checks.json`, the
 complete repair delta at `<packet>.repair.diff`, and runs the helper's `result`
@@ -53,7 +55,7 @@ command to create `<packet>.result.json`. It must locally secret-scan new outgoi
 bytes and record a candidate-bound, redacted `secretScan` result before the review
 step reads source. The reviewer checks that prerequisite first. Do not dispatch
 without local scan capability or sufficient authorized capacity for both steps.
-A failed child stops the existing chain; a successful process exit alone does not
+A failed child stops the sequence; a successful process exit alone does not
 establish a successful repair or review. Check the artifact state and final verdict.
 
 An unchanged source returns `blocked-no-source-progress` (exit 2): do not dispatch
@@ -64,8 +66,8 @@ Changes outside the finding scope require impact analysis, not automatic credit.
 After two distinct failed hypotheses, use the existing specialist/blocker rule;
 do not grow an unbounded repair chain. Preserve all attempt costs and unknowns.
 
-On return, record every observed repair author from subagent response metadata.
-Validate affected candidate-bound checks and the chain’s read-only follow-up
+On return, record every observed repair author from child response metadata.
+Validate affected candidate-bound checks and the read-only follow-up
 review of the repair delta, prior findings and current evidence. Keep
 the original complete patch available; do not require re-review of unchanged scope.
 The reviewer must cover the combined final candidate and all finding dispositions.

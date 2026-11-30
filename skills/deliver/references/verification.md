@@ -102,9 +102,9 @@ This is a minimal schema; arrays hold real records, not invented zero-cost resul
     "startedAt": "ISO-8601", "endedAt": "ISO-8601", "exit": 0,
     "result": "pass|fail|baseline-red", "log": "checks/1.log"
   }],
-  "subagents": [{
-    "id": "...", "agent": "...", "question": "...", "deliverable": "...",
-    "resultRef": "tool-call-id/details.results[0]", "startedAt": 0, "endedAt": 0,
+  "children": [{
+    "id": "...", "role": "...", "question": "...", "deliverable": "...",
+    "resultRef": "marsh job id + --mode json output path", "startedAt": 0, "endedAt": 0,
     "durationMs": 0, "usage": {}, "observedModels": [], "exitCode": 0
   }],
   "findings": [{"id": "F-1", "source": "...", "text": "...", "status": "open|fixed|refuted|user-accepted", "evidence": "...", "dispositionValidatedBy": null}],
@@ -112,9 +112,10 @@ This is a minimal schema; arrays hold real records, not invented zero-cost resul
 }
 ```
 
-Reference the existing tool result rather than retyping its metadata. Subagent timing (`startedAt`, `endedAt`, `durationMs`), usage, and model
-metadata comes from `details.results[]`; retain result references for single, parallel,
-and chain calls, including failures/retries. Do not infer duration from log order.
+Reference the existing job output rather than retyping its metadata. Child usage and
+model metadata come from the child's `--mode json` output; job structure and exit
+come from `marsh results` (see `marsh-orchestration`); record timing you observe. Retain references for single,
+fanout/split and sequential calls, including failures/retries. Do not infer duration from log order.
 Use the existing usage/cost accounting; there is no separate rate table.
 
 Paid evaluations require one explicit total cap before any run. Optional

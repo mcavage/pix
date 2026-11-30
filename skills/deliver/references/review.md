@@ -7,7 +7,8 @@ One focused independent cross-vendor review is the default. Dispatch a read-only
 change (committed, staged, unstaged, and untracked shipping content), relevant
 caller context, criterion/evidence mapping, risky triggers, findings, and limitations.
 Ask for concrete failure scenarios with file/line evidence and a verdict.
-The read-only review preset has no shell tool. Save the complete shipping diff as
+The `review` role is a prompt, not a tool restriction; instruct it to stay read-only.
+Save the complete shipping diff as
 a local artifact and pass its path, alongside the candidate files and any new
 shipping content. Do not ask the reviewer to run `git diff` itself. A follow-up
 review also needs the prior findings and the exact changes made to address them.
@@ -24,21 +25,21 @@ paths, line numbers, and surrounding context so the reviewer can still judge the
 code. A model reviewer is never the first secret boundary: it sits behind the
 local scan, and its own detection is a late backstop, not the gate.
 
-For a main-agent implementation, the subagent result includes
-`details.parentModels` (also printed as parent session models observed). These are
+For a main-agent implementation, the current Pi session's assistant messages
+record the parent's observed models. These are
 observed assistant provider/model pairs from the current session branch, not the
 requested model or a claim about which files each model authored. Associate the
 observations with the implementation history; include every possible author when
 uncertain. Missing observations remain unknown: never substitute an environment
 variable, requested configuration, or self-report as proof.
 
-Prove identity from assistant response metadata in `details.results[]`:
-`messages[]` entries with role=assistant carry `provider` and `model`. Compare the
+Prove identity from assistant response metadata in the child's `--mode json`
+output (see `marsh-orchestration`): assistant messages carry `provider` and `model`. Compare the
 reviewer's observed vendor to every implementation author's observed vendor, not
 the orchestrator's vendor alone. Never accept self-report or requested model as
 proof. A gateway or local runner is not itself the model vendor; resolve the
 observed model's vendor from catalog evidence, or mark it unknown.
-Environment bindings remain authoritative under existing model precedence.
+An explicit user/task model wins, then the optional role roster (see `marsh-orchestration`).
 There is no hardcoded model table or silent model fallback in this workflow.
 Same-vendor or unknown identity is a review blocker: use an authorized configured
 cross-vendor binding, or report the missing capability without calling it reviewed.

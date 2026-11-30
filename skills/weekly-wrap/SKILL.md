@@ -2,6 +2,12 @@
 name: weekly-wrap
 description: Friday synthesis and weekly retro that pulls the week's meetings, chat, calendar, and git activity, scores priority progress, surfaces blockers, and builds a concise wrap doc. Use for "weekly wrap".
 ---
+
+> **Runtime:** this Kit uses marsh, not the legacy Pix launcher or subagent
+> API. Load `marsh-orchestration` for executable delegation/composition forms.
+> Historical task/chain/repair-packet outputs describe work orders only; do not
+> invoke old Pix lifecycle commands or assume memory/business MCP is installed.
+
 # weekly-wrap
 
 Friday synthesis: what moved, what stalled, what needs attention next week.
@@ -14,9 +20,9 @@ wired provider(s) or tells you it is `none`. Run available pulls in parallel. A
 capability resolving to `none` means degrade to web/files and flag the gap: say
 plainly "no <capability> available, using <fallback>". Never fail silently.
 
-`gworkspace`, `chat`, `calls`, and `crm` are provided by a pack — in the default
+`gworkspace`, `chat`, `calls`, and `crm` are private capabilities — in the default
 public profile they resolve to `none`, so most runs take the degraded path
-(git + memory + the user's files) unless a pack wires them. `github` is always
+(git + the user's files) unless the user wires them. `github` is always
 available.
 
 **Full path (all capabilities wired):**
@@ -30,15 +36,15 @@ available.
 **Degraded path (no capabilities wired):**
 
 - Git history is the primary record of code activity
-- Memory (auto-injected) carries prior session context, decisions, and action items
+- Prior wrap docs or notes the user points to carry earlier decisions and action items
 - User's own notes, files, or repos in the working directory
 - Ask the user to paste any meeting notes or blockers if nothing else is available
 
 ## Step 1: pull the week's activity
 
 Resolve each capability through `capability-routing`. Where a pull spans 2+
-systems or needs a join (calls plus crm movement plus calendar), prefer
-`code-mode` for the fan-out rather than separate tool calls.
+systems or needs a join (calls plus crm movement plus calendar), batch the
+independent pulls rather than serializing them.
 
 **Git activity (**github**, always run):**
 
@@ -61,7 +67,7 @@ If a capability is `none`, note it and continue. Do not block on missing capabil
 
 ## Step 2: score priority progress
 
-For each active priority (from memory context):
+For each active priority (from the user, prior wraps, or provided notes):
 
 - **Green**: clear progress this week (meetings happened, commits landed, decisions made)
 - **Yellow**: some activity but stalled or waiting on someone
@@ -69,7 +75,7 @@ For each active priority (from memory context):
 
 Apply `challenge` discipline inline. For each RED:
 
-- How many consecutive weeks has it been red? (check prior wrap summaries in memory)
+- How many consecutive weeks has it been red? (check prior wrap summaries the user provides)
 - If 3+ weeks: "This has been red for N weeks. Escalate, drop, or name the actual unblock?"
 
 Cross-reference action items from last week against this week. Carried-over items with no movement: "Escalate, reassign, or drop?"
@@ -89,7 +95,7 @@ Cross-reference action items from last week against this week. Carried-over item
 [3-5 most important with 1-line outcome each]
 
 ## Decisions Made
-[Bullet list from meetings and memory]
+[Bullet list from meetings and notes]
 
 ## Open Action Items
 - **[owner]:** [action] (from [source], due [date if known])
@@ -112,4 +118,4 @@ Cross-reference action items from last week against this week. Carried-over item
 
 Ask: "Want me to write a status update to share (use `draft-email` or `one-pager`), or capture any decisions/priorities that changed this week?"
 
-Do not auto-write to memory. Offer it; wait for confirmation.
+There is no memory service. Offer to save it to a file the user names; wait for confirmation.

@@ -2,24 +2,27 @@
 name: enrich
 description: Write knowledge BACK into the OKF bundle as a gated, PR-based flow. Use for "enrich the knowledge base", "document this in OKF", or promoting a learning that is shared domain truth, not personal.
 ---
+
+> **Runtime:** this Kit uses marsh, not the legacy Pix launcher or subagent
+> API. Load `marsh-orchestration` for executable delegation/composition forms.
+> Historical task/chain/repair-packet outputs describe work orders only; do not
+> invoke old Pix lifecycle commands or assume memory/business MCP is installed.
+
 # enrich
 
-`ingest` reads documents into personal memory. `promote` graduates recurring
-personal learnings into skills. **This one is the write side of shared
-knowledge**: it adds or updates a concept in the OKF bundle: durable, cited,
+**This skill is the write side of shared knowledge**: it adds or updates a concept in the OKF bundle: durable, cited,
 domain truth that the whole team (and every future agent) reads. It never writes
 to the bundle's main branch directly. Every change lands as a **branch + PR**
 for human review.
 
-**The watcher and auto-capture NEVER write OKF.** Automatic memory capture only
-touches personal memory. OKF is written by exactly one thing: this skill, run
+**Nothing writes OKF automatically.** OKF is written by exactly one thing: this skill, run
 explicitly, by a human's request. That is the whole point of the gate.
 
 ## Personal vs shared: which store?
 
 Before writing anything, decide where the fact belongs. The test:
 
-- **Personal / situational → memory** (`ingest`, `/remember`). One person's
+- **Personal / situational → the user's own notes**, not OKF. One person's
   preferences, this week's todo, "the user prefers X", account-specific context, a
   correction about how *you* work. It changes often and is scoped to a user.
 - **Shared / domain truth → OKF** (this skill). A concept the team would want
@@ -27,7 +30,7 @@ Before writing anything, decide where the fact belongs. The test:
   architecture decision with rationale, a stable process, a "what is X and why".
   It is worth a permalink and a citation.
 
-If it fails the shared test, stop and use `ingest`/`/remember` instead. Do not
+If it fails the shared test, stop and suggest the user's own notes instead. Do not
 inflate a personal note into an OKF concept.
 
 ## OKF format recap
@@ -120,20 +123,20 @@ neighbors first.
    If `gh` is unavailable, push the branch and report the compare URL so the user
    can open the PR themselves.
 
-## The promote → OKF bridge
+## Recurring learnings → OKF
 
-When running `promote` over recurring learnings, apply the personal-vs-shared
-test to each candidate. If a recurring learning is **shared domain knowledge**
-(not a personal preference or a skill-behavior fix), it does not belong in a
-skill edit or a memory entry; draft it as an **OKF concept via this skill**
-instead. So `promote` routes personal/behavioral learnings to skill/convention
-edits, and shared/domain learnings here to a gated OKF PR. Note in the PR body
-that it originated from a promoted learning.
+When reviewing recurring learnings, apply the personal-vs-shared test to each
+candidate. If a recurring learning is **shared domain knowledge** (not a
+personal preference or a skill-behavior fix), it does not belong in a skill
+edit or personal notes; draft it as an **OKF concept via this skill** instead.
+Personal/behavioral learnings go to skill/convention edits, and shared/domain
+learnings here to a gated OKF PR. Note in the PR body that it originated from a
+recurring learning.
 
 ## Voice
 
-Write the concept in the repo owner's documented voice. Retrieve writing
-preferences from memory (tag: `writing-voice`) if available; otherwise default to:
+Write the concept in the repo owner's documented voice. Use writing preferences
+the user or the bundle documents, if available; otherwise default to:
 direct and concrete, no em-dashes, no AI slop, no hedging filler ("it's worth
 noting", "in today's fast-paced…"). State
 what is true, cite it, link it, stop. A concept is a reference, not an essay;

@@ -2,6 +2,12 @@
 name: gtm-launch
 description: Take a built thing to a launched thing with the crew (positioning, competitive intel, content, enablement, campaign plan, launch readiness, gated at positioning). Use for "launch this feature".
 ---
+
+> **Runtime:** this Kit uses marsh, not the legacy Pix launcher or subagent
+> API. Load `marsh-orchestration` for executable delegation/composition forms.
+> Historical task/chain/repair-packet outputs describe work orders only; do not
+> invoke old Pix lifecycle commands or assume memory/business MCP is installed.
+
 # gtm-launch
 
 Turn a built feature into a launch you can run. One user gate (positioning),
@@ -28,8 +34,8 @@ stops the pipeline is the positioning gate.
 All state on disk, not in context. Working dir: `.pi-agent/gtm/<launch-slug>/`.
 On start, look for `status.json`: if present, resume from the current stage;
 else create the dir and write `status.json` with every stage `pending`, updated
-on each transition. Never tell a subagent to "read the positioning brief" —
-paste the relevant section inline. Each subagent gets a fresh context with only
+on each transition. Never tell a child job to "read the positioning brief" —
+paste the relevant section inline. Each child job gets a fresh context with only
 what its stage needs. This skill names **capabilities**, not vendors: resolve
 each through `capability-routing` (reads `capabilities.json`, pulls from wired
 providers or tells you it is `none`; `none` = degrade to web/files and flag the
@@ -73,7 +79,8 @@ gap out loud, never fabricate).
 
 ## Stage 1: Positioning + competitive intel (concurrent)
 
-Fan out in one turn; the orchestrator collects both results before merging.
+Fan out with `marsh fanout ... | marsh collect` (see `marsh-orchestration`); the
+orchestrator collects both results before merging.
 
 **`growth-marketing`** produces the positioning half of `positioning.md`:
 
@@ -86,10 +93,10 @@ Fan out in one turn; the orchestrator collects both results before merging.
 - Tone guidance for this specific launch.
 - Channel strategy: where does this audience actually live?
 
-**Research** runs as `fanout` workers pulling in parallel — or `deep` for one
-large-context pull (a long competitive corpus, a transcript archive). Multi-
-capability joins (list, then per-item detail, across servers) prefer `code-mode`
-over a dozen separate calls. There is no `research` agent; use `fanout`. Merge
+**Research** runs as `fanout` role jobs pulling in parallel — or `deep` for one
+large-context pull (a long competitive corpus, a transcript archive). For multi-
+capability joins (list, then per-item detail, across servers), batch independent
+calls rather than serializing a dozen. There is no `research` role; use `fanout`. Merge
 into the same `positioning.md`:
 
 - Competitive landscape for this specific capability (the `competitive` skill is
@@ -115,7 +122,8 @@ PR/FAQ. Then wait for the user. Three outcomes:
 
 ## Stage 3: Content + enablement + dev content (concurrent)
 
-Three subagents in one turn; each inherits the positioning brief pasted inline.
+Three role jobs in one `marsh fanout ... | marsh collect`; each gets the positioning
+brief pasted inline.
 The orchestrator collects all three before Stage 4.
 
 - **`growth-marketing` (content):** blog post, landing page copy, 3-5 platform-
@@ -145,7 +153,7 @@ Input: all content from Stage 3. `ux-copywriter` checks:
 - Landing-page microcopy per `microcopy`.
 
 Write `copy-review.md`. On CHANGES NEEDED, apply fixes directly to the content
-files; no round-trip to the original subagents for copy-only edits. Update
+files; no round-trip to the original child jobs for copy-only edits. Update
 `status.json`.
 
 ## Stage 5: Campaign plan
